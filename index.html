@@ -182,21 +182,34 @@
 
     <!-- AI HELP BOT -->
     <section id="panel-ai" class="panel">
-      <div class="page-hero center">
-        <p class="eyebrow">In development</p>
+      <div class="page-hero center" style="padding-bottom:1rem">
+        <p class="eyebrow">Course assistant</p>
         <h1>AI Help Bot</h1>
-        <div class="soon-card">
-          <div class="soon-icon">◉</div>
-          <h2>Coming up soon</h2>
-          <p>
-            Stay tuned for our doubt-solving and question-solving AI.
-            You’ll be able to ask questions related to our courses and the material inside them —
-            and astronomy questions are especially welcome.
-          </p>
-          <p class="soon-sub">
-            We’re building it so learners can get clear help when they’re stuck, any time.
-          </p>
+        <p class="hero-lead" style="margin-bottom:0.5rem">
+          Ask about our free courses — <strong>AI for Astronomy</strong> and
+          <strong>Introduction to Spectroscopy</strong> (Open Astrophysics Learning) —
+          enrollment, certificates, modules, and core ideas from the material.
+        </p>
+      </div>
+
+      <div class="chat-shell">
+        <div class="chat-suggestions" id="chat-suggestions">
+          <button type="button" class="chip" data-q="How do I enroll and get a certificate?">Enroll &amp; certificate</button>
+          <button type="button" class="chip" data-q="What is the AI for Astronomy course about?">AI for Astronomy overview</button>
+          <button type="button" class="chip" data-q="What will I learn in Introduction to Spectroscopy?">Spectroscopy course</button>
+          <button type="button" class="chip" data-q="What is an HR diagram?">HR diagram</button>
+          <button type="button" class="chip" data-q="How does AI help in astronomy research?">AI in research</button>
+          <button type="button" class="chip" data-q="What is the Module 3 project in AI for Astronomy?">Teachable Machine project</button>
         </div>
+        <div class="chat-log" id="chat-log" role="log" aria-live="polite"></div>
+        <form class="chat-form" id="chat-form">
+          <input type="text" id="chat-input" placeholder="Ask a question about our courses or astronomy topics we teach…" autocomplete="off" required />
+          <button type="submit" class="btn primary">Ask</button>
+        </form>
+        <p class="chat-disclaimer">
+          Answers are based on Open Astrophysics Lab course materials hosted on GitHub.
+          For enrollment issues, email <a href="mailto:kripitasrivat@gmail.com">kripitasrivat@gmail.com</a>.
+        </p>
       </div>
     </section>
 
@@ -234,6 +247,8 @@
     </div>
   </footer>
 
+  <script src="knowledge.js"></script>
+  <script src="bot.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
