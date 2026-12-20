@@ -650,3 +650,21 @@ h1 em {
   text-align: center;
 }
 .chat-disclaimer a { color: var(--accent); }
+
+.key-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+  flex-wrap: wrap;
+}
+.key-row input {
+  flex: 1;
+  min-width: 200px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg-elevated);
+  color: var(--text);
+  padding: 0.65rem 1rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+}

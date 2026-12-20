@@ -3,37 +3,21 @@
   var form = document.getElementById("chat-form");
   var input = document.getElementById("chat-input");
   var suggestions = document.getElementById("chat-suggestions");
+  var keyInput = document.getElementById("gemini-key");
+  var saveKeyBtn = document.getElementById("save-key");
   if (!log || !form) return;
 
-  var history = [];
-
-  function courseContext() {
-    var kb = window.COURSE_KB || [];
-    var parts = [];
-    for (var i = 0; i < kb.length; i++) {
-      var it = kb[i];
-      parts.push(
-        "### " + it.course + " — " + it.title + "\n" +
-        String(it.text).replace(/\s+/g, " ").trim().slice(0, 1200)
-      );
-    }
-    return parts.join("\n\n");
+  if (keyInput) {
+    keyInput.value = localStorage.getItem("oal_gemini_key") || "";
   }
-
-  var SYSTEM =
-    "You are the friendly AI Help Bot for Open Astrophysics Lab (free online astronomy courses).\n" +
-    "Personality: warm, clear, concise, helpful. You ARE allowed to answer normal chat " +
-    "(hi, how are you, thanks, jokes, general science curiosity).\n" +
-    "When the user asks about Open Astrophysics Lab courses, enrollment, certificates, modules, " +
-    "spectroscopy, HR diagrams, AI for Astronomy, Teachable Machine project, labs, or similar, " +
-    "base your answer on the COURSE MATERIALS below. Explain in your own words — do NOT paste raw " +
-    "module dumps or markdown tables. Pull out the useful idea and teach it simply.\n" +
-    "If something is not in the materials, say so briefly and still help with general knowledge.\n" +
-    "Key links when relevant: enroll https://tally.so/r/xX75PJ ; certificate https://tally.so/r/PdVor1 ; " +
-    "AI course https://open-astro-lab.github.io/AI-for-astronomy/ ; " +
-    "Spectroscopy/HR course https://open-astro-lab.github.io/open-astrophysics-learning/ ; " +
-    "email kripitasrivat@gmail.com\n\n" +
-    "COURSE MATERIALS:\n" + courseContext();
+  if (saveKeyBtn && keyInput) {
+    saveKeyBtn.addEventListener("click", function () {
+      var k = keyInput.value.trim();
+      if (k) localStorage.setItem("oal_gemini_key", k);
+      else localStorage.removeItem("oal_gemini_key");
+      addMsg(k ? "Gemini key saved in this browser only. Try asking again." : "Gemini key cleared.", "bot");
+    });
+  }
 
   function addMsg(text, who) {
     var div = document.createElement("div");
@@ -44,12 +28,14 @@
     return div;
   }
 
-  function setBusy(busy) {
-    form.querySelector("button").disabled = busy;
-    input.disabled = busy;
+  function setBusy(b) {
+    var btn = form.querySelector("button[type=submit]");
+    if (btn) btn.disabled = b;
+    input.disabled = b;
   }
 
-  function retrieveSnippets(query) {
+  function topSnippets(query, n) {
+    n = n || 2;
     var kb = window.COURSE_KB || [];
     var q = query.toLowerCase();
     var words = q.split(/[^a-z0-9+]+/).filter(function (w) { return w.length > 2; });
@@ -58,99 +44,132 @@
       var s = 0;
       for (var i = 0; i < words.length; i++) {
         if (hay.indexOf(words[i]) !== -1) s += 2;
+        if ((item.keywords || []).join(" ").toLowerCase().indexOf(words[i]) !== -1) s += 3;
       }
+      if (/enroll|certificate|graduat/.test(q) && /enroll|certificate/i.test(item.title + item.text)) s += 10;
+      if (/hr|diagram|spectroscop|spectrum/.test(q) && /spectroscopy|hr|spectrum/i.test(item.course + item.title)) s += 8;
+      if (/teachable|module 3|project/.test(q) && /module 3|teachable|project/i.test(item.title)) s += 8;
+      if (/what is ai|machine learning/.test(q) && /what is ai|module 1/i.test(item.title)) s += 8;
       return { item: item, s: s };
     }).filter(function (x) { return x.s > 0; })
       .sort(function (a, b) { return b.s - a.s; })
-      .slice(0, 3);
+      .slice(0, n);
+
     return scored.map(function (x) {
-      return x.item.course + " / " + x.item.title + ": " +
-        String(x.item.text).replace(/\s+/g, " ").trim().slice(0, 600);
-    }).join("\n");
+      return x.item.title + ": " + String(x.item.text).replace(/\s+/g, " ").trim().slice(0, 500);
+    });
   }
 
-  async function callPuter(userText) {
-    if (typeof puter === "undefined" || !puter.ai || !puter.ai.chat) {
-      throw new Error("Puter unavailable");
-    }
-    var extra = retrieveSnippets(userText);
-    var prompt =
-      SYSTEM +
-      (extra ? "\n\nMost relevant snippets for this question:\n" + extra : "") +
-      "\n\nUser: " + userText +
-      "\nAssistant:";
-    var res = await puter.ai.chat(prompt, { model: "gpt-4o-mini" });
-    if (typeof res === "string") return res;
-    if (res && res.message && res.message.content) return res.message.content;
-    if (res && res.text) return res.text;
-    return String(res);
+  function buildPrompt(userText) {
+    var snips = topSnippets(userText, 2);
+    var courseBlock = snips.length
+      ? "Course notes (use these for lab/course questions; explain in your own words, do not dump raw text):\n- " + snips.join("\n- ")
+      : "No specific course snippet matched; answer helpfully. If they ask about Open Astrophysics Lab, mention free courses AI for Astronomy and Spectroscopy, enroll https://tally.so/r/xX75PJ";
+    return (
+      "You are a friendly AI tutor for Open Astrophysics Lab. " +
+      "Reply in natural short paragraphs. Greetings and small talk are fine. " +
+      "For course questions, teach from the notes below in plain language.\n" +
+      courseBlock + "\n" +
+      "Student: " + userText + "\nTutor:"
+    );
   }
 
-  // Lightweight natural fallback if network AI fails (still not a rigid keyword dump)
   function localReply(userText) {
     var t = userText.toLowerCase().trim();
-    if (/^(hi|hello|hey|hii+|yo|good (morning|evening|afternoon))\b/.test(t)) {
-      return "Hi! I’m the Open Astrophysics Lab helper. You can chat about anything, and if you ask about our free courses (AI for Astronomy or Spectroscopy / HR diagrams), I’ll answer from what we actually teach. What would you like to know?";
+    if (/^(hi|hello|hey|hii+|yo)\b/.test(t)) {
+      return "Hi! I can chat normally, and I also know Open Astrophysics Lab’s free courses — AI for Astronomy and Introduction to Spectroscopy. What would you like to talk about?";
     }
-    if (/how are you|how's it going|whats up|what’s up/.test(t)) {
-      return "Doing well — ready to help with astronomy, AI, or our courses. What’s on your mind?";
+    if (/how are you|how's it going/.test(t)) {
+      return "I’m good — ready to help with astronomy, AI, or our courses. What are you working on?";
     }
-    if (/thank|thanks|thx/.test(t)) {
-      return "You’re welcome! Come back anytime if another question comes up.";
+    if (/thank|thanks/.test(t)) return "You’re welcome! Ask anytime.";
+    if (/who are you/.test(t)) {
+      return "I’m the Open Astrophysics Lab help bot. I answer general questions and use our real course material when you ask about what we teach.";
     }
-    if (/who are you|what are you|your name/.test(t)) {
-      return "I’m the AI Help Bot for Open Astrophysics Lab. I can chat generally and also explain things using our course material on AI for Astronomy and Introduction to Spectroscopy.";
+    if (/enroll|sign up|register|join/.test(t)) {
+      return "You can enroll free here: https://tally.so/r/xX75PJ — same form for both courses. After you finish, request a certificate at https://tally.so/r/PdVor1 (sent by email after review).";
+    }
+    if (/certificate|graduation/.test(t)) {
+      return "Certificates are free. Complete the course work, then submit https://tally.so/r/PdVor1. They’re reviewed and emailed manually — not automatic. Questions: kripitasrivat@gmail.com";
     }
 
-    var snips = retrieveSnippets(userText);
-    if (snips) {
-      // short natural summary style instead of dumping modules
-      return (
-        "Here’s the idea based on our Open Astrophysics Lab courses:\n\n" +
-        snips.split("\n").slice(0, 4).join(" ") +
-        "\n\nIf you want, ask a more specific follow-up (for example a module name, HR diagrams, or how to enroll). " +
-        "Enroll free: https://tally.so/r/xX75PJ"
-      );
+    var snips = topSnippets(userText, 1);
+    if (snips.length) {
+      var raw = snips[0];
+      // take first 2 sentences worth of content after the title
+      var body = raw.replace(/^[^:]+:\s*/, "");
+      var cut = body.split(/(?<=\.)\s+/).slice(0, 3).join(" ");
+      return cut + "\n\nWant more detail on a specific module, or help with enrollment?";
     }
-    return (
-      "I can help with general questions and with our lab courses. " +
-      "Try asking about AI for Astronomy, spectroscopy, HR diagrams, enrollment, or certificates — " +
-      "or just tell me what you’re stuck on."
-    );
+    return "Ask me anything — general questions are fine. For our courses, try topics like what AI is, AI in astronomy, HR diagrams, spectra, or how to enroll.";
+  }
+
+  async function callPollinations(userText) {
+    var prompt = buildPrompt(userText);
+    // keep URL reasonable length
+    if (prompt.length > 1400) prompt = prompt.slice(0, 1400);
+    var url = "https://text.pollinations.ai/" + encodeURIComponent(prompt);
+    var res = await fetch(url, { method: "GET" });
+    var text = await res.text();
+    if (!res.ok) throw new Error(text.slice(0, 120) || "pollinations error");
+    if (/free limit reached/i.test(text)) throw new Error("rate");
+    text = text.trim();
+    if (!text || text.length < 2) throw new Error("empty");
+    return text;
+  }
+
+  async function callGemini(userText) {
+    var key = localStorage.getItem("oal_gemini_key");
+    if (!key) throw new Error("no key");
+    var prompt = buildPrompt(userText);
+    var url =
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" +
+      encodeURIComponent(key);
+    var res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.7, maxOutputTokens: 512 }
+      })
+    });
+    var data = await res.json();
+    if (!res.ok) throw new Error((data.error && data.error.message) || "gemini error");
+    var t =
+      data.candidates &&
+      data.candidates[0] &&
+      data.candidates[0].content &&
+      data.candidates[0].content.parts &&
+      data.candidates[0].content.parts[0] &&
+      data.candidates[0].content.parts[0].text;
+    if (!t) throw new Error("empty gemini");
+    return t.trim();
   }
 
   async function ask(q) {
     q = (q || "").trim();
     if (!q) return;
     addMsg(q, "user");
-    history.push({ role: "user", content: q });
     var thinking = addMsg("Thinking…", "bot");
     setBusy(true);
+    var reply = null;
+    // Prefer Gemini if key present, else free Pollinations, else local
     try {
-      var reply;
-      try {
-        reply = await callPuter(q);
-      } catch (e1) {
-        // second try without specifying model
-        try {
-          if (typeof puter !== "undefined" && puter.ai && puter.ai.chat) {
-            var extra = retrieveSnippets(q);
-            var prompt2 = SYSTEM + (extra ? "\n\nRelevant course notes:\n" + extra : "") + "\n\nUser: " + q;
-            var res2 = await puter.ai.chat(prompt2);
-            reply = typeof res2 === "string" ? res2 : (res2 && res2.message && res2.message.content) || String(res2);
-          } else {
-            throw e1;
-          }
-        } catch (e2) {
-          reply = localReply(q);
-        }
+      if (localStorage.getItem("oal_gemini_key")) {
+        reply = await callGemini(q);
       }
-      reply = String(reply || "").trim() || localReply(q);
-      thinking.textContent = reply;
-      history.push({ role: "assistant", content: reply });
-    } catch (err) {
-      thinking.textContent = localReply(q);
+    } catch (e) {
+      reply = null;
     }
+    if (!reply) {
+      try {
+        reply = await callPollinations(q);
+      } catch (e2) {
+        reply = null;
+      }
+    }
+    if (!reply) reply = localReply(q);
+    thinking.textContent = reply;
     setBusy(false);
     log.scrollTop = log.scrollHeight;
   }
@@ -169,7 +188,7 @@
   }
 
   addMsg(
-    "Hi! I’m your Open Astrophysics Lab helper. Say hello, ask a general science question, or ask about our courses — I’ll use the real course material when the topic is about what we teach.",
+    "Hi! Ask me anything — including hi, general science, or our free courses (AI for Astronomy & Spectroscopy). Course answers use our real GitHub materials.",
     "bot"
   );
 })();
