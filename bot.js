@@ -3,16 +3,24 @@
   var form = document.getElementById("chat-form");
   var input = document.getElementById("chat-input");
   var suggestions = document.getElementById("chat-suggestions");
+  var keyInput = document.getElementById("gemini-key");
+  var saveKeyBtn = document.getElementById("save-key");
   if (!log || !form) return;
 
-  // Hide optional key row if present — not required anymore
-  var keyRow = document.querySelector(".key-row");
-  if (keyRow) keyRow.style.display = "none";
-  var disc = document.querySelector(".chat-disclaimer");
-  if (disc) {
-    disc.innerHTML =
-      "Works in your browser using Open Astrophysics Lab course materials on GitHub. " +
-      "For enrollment help: <a href=\"mailto:kripitasrivat@gmail.com\">kripitasrivat@gmail.com</a>.";
+  var history = []; // {role, text}
+
+  if (keyInput) {
+    keyInput.value = localStorage.getItem("oal_gemini_key") || "";
+    var row = document.querySelector(".key-row");
+    if (row) row.style.display = "flex";
+  }
+  if (saveKeyBtn && keyInput) {
+    saveKeyBtn.onclick = function () {
+      var k = keyInput.value.trim();
+      if (k) localStorage.setItem("oal_gemini_key", k);
+      else localStorage.removeItem("oal_gemini_key");
+      addMsg(k ? "Key saved in this browser. Ask me anything — replies should feel smarter now." : "Key cleared.", "bot");
+    };
   }
 
   function addMsg(text, who) {
@@ -21,164 +29,191 @@
     div.textContent = text;
     log.appendChild(div);
     log.scrollTop = log.scrollHeight;
+    return div;
   }
 
-  function norm(s) {
-    return String(s || "")
-      .toLowerCase()
-      .replace(/[’']/g, "'")
-      .replace(/[^a-z0-9+\s]/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
+  function setBusy(b) {
+    var btn = form.querySelector('button[type="submit"]');
+    if (btn) btn.disabled = b;
+    input.disabled = b;
   }
 
-  // Curated natural answers from course knowledge (always works offline)
-  var FAQS = [
-    {
-      keys: ["hi", "hello", "hey", "hii", "yo", "good morning", "good evening", "good afternoon"],
-      exact: true,
-      a: "Hi! I'm the Open Astrophysics Lab helper. You can say hello, ask general science questions, or ask about our free courses — AI for Astronomy and Introduction to Spectroscopy. What would you like to know?"
-    },
-    {
-      keys: ["how are you", "how r you", "how's it going", "whats up", "what is up"],
-      a: "I'm doing well and ready to help. Ask me about our courses, certificates, HR diagrams, spectra, or AI in astronomy — or anything else on your mind."
-    },
-    {
-      keys: ["thank", "thanks", "thx", "thank you"],
-      a: "You're welcome! Come back anytime if another question comes up."
-    },
-    {
-      keys: ["who are you", "what are you", "your name"],
-      a: "I'm the AI Help Bot for Open Astrophysics Lab. I answer normal chat and questions about our free courses using the real material we teach on GitHub."
-    },
-    {
-      keys: ["enroll", "enrol", "sign up", "register", "join course", "how to join"],
-      a: "Enrollment is free. Use this form for both courses: https://tally.so/r/xX75PJ\n\nAfter you enroll, check your inbox for syllabus and materials. Study at your own pace on the course websites."
-    },
-    {
-      keys: ["certificate", "graduation", "diploma", "completion"],
-      a: "Both courses offer a free certificate of completion.\n\n1) Finish the modules and project/lab work\n2) Submit the graduation form: https://tally.so/r/PdVor1\n3) Certificates are reviewed and sent by email (not automatic)\n\nQuestions: kripitasrivat@gmail.com"
-    },
-    {
-      keys: ["what courses", "which courses", "list courses", "your courses", "free courses"],
-      a: "We currently offer two free courses:\n\n1) AI for Astronomy — what AI/ML is, how it's used in astronomy, and a hands-on image classifier project (Teachable Machine)\n   Site: https://open-astro-lab.github.io/AI-for-astronomy/\n\n2) Introduction to Spectroscopy / Open Astrophysics Learning — stars, HR diagrams, spectra, and a Python lab\n   Site: https://open-astro-lab.github.io/open-astrophysics-learning/\n\nEnroll: https://tally.so/r/xX75PJ"
-    },
-    {
-      keys: ["ai for astronomy", "ai course", "astronomy ai course"],
-      a: "AI for Astronomy is a free beginner course from Open Astrophysics Lab.\n\nPath:\n• Module 1 — What is AI? (ML ideas in plain language)\n• Module 2 — AI in astronomy (galaxies, exoplanets, transients, surveys)\n• Module 3 — Build a simple astronomy image classifier with Teachable Machine\n\nNo advanced math required. Enroll: https://tally.so/r/xX75PJ\nCourse site: https://open-astro-lab.github.io/AI-for-astronomy/"
-    },
-    {
-      keys: ["what is ai", "whats ai", "machine learning", "what is ml", "neural network", "deep learning"],
-      a: "In our AI for Astronomy Module 1, AI means systems that find patterns in data and improve with examples — not magic.\n\nMachine learning is the common approach: you show many examples (training data), the model learns patterns, then you test it on new data.\n\nAstronomy needs this because modern surveys produce far more images and signals than humans can label by hand. Module 1 explains the ideas first; later modules connect them to real sky data and a hands-on project."
-    },
-    {
-      keys: ["module 1"],
-      a: "Module 1 depends on the course:\n\n• AI for Astronomy Module 1 — foundations of AI/ML in plain language (why astronomy needs automated pattern recognition).\n• Spectroscopy course Module 1 — foundations & data: stars, properties, and thinking with data / HR context.\n\nTell me which course you mean if you want a deeper walkthrough."
-    },
-    {
-      keys: ["module 2", "ai in astronomy", "where is ai used"],
-      a: "In AI for Astronomy Module 2 we look at real research-style uses of AI: classifying galaxies, finding exoplanet signals, spotting transients, and handling huge survey datasets.\n\nThe idea is the same workflow: collect data → organize examples → train → test → improve. Module 3 then lets you try a small version of that workflow yourself."
-    },
-    {
-      keys: ["module 3", "teachable machine", "image classifier", "project"],
-      a: "AI for Astronomy Module 3 is the hands-on project: you train a simple astronomy image classifier with Teachable Machine (collect images, label categories, train, test, improve).\n\nThat mirrors how many real systems are built. When you finish, request your certificate: https://tally.so/r/PdVor1"
-    },
-    {
-      keys: ["spectroscopy", "spectrum", "spectra", "absorption", "emission"],
-      a: "Spectroscopy studies light spread by wavelength. In our Open Astrophysics Learning course, Module 3 focuses on spectra: absorption and emission features, composition clues, and Doppler shifts.\n\nTogether with HR diagram ideas (Modules 1–2) and the Python lab, you learn how astronomers connect observations to physical properties of stars.\n\nCourse: https://open-astro-lab.github.io/open-astrophysics-learning/"
-    },
-    {
-      keys: ["hr diagram", "h r diagram", "hertzsprung", "russell", "main sequence"],
-      a: "An H–R (Hertzsprung–Russell) diagram plots stars by temperature/color versus luminosity/brightness.\n\nIn our spectroscopy / stellar course, you learn why that diagram is central: stars fall into regions (like the main sequence), which helps classification and physical understanding. The lab uses Python and real-style data to practice these ideas.\n\nCourse site: https://open-astro-lab.github.io/open-astrophysics-learning/"
-    },
-    {
-      keys: ["lab", "colab", "notebook", "python", "dataset"],
-      a: "The spectroscopy course has lab materials: a Google Colab notebook, a dataset, and a walkthrough video. Open the lab page on the course site, save your own Colab copy, then work through the notebook with the dataset.\n\nLab section: https://open-astro-lab.github.io/open-astrophysics-learning/\nWhen finished, graduation form: https://tally.so/r/PdVor1"
-    },
-    {
-      keys: ["cost", "price", "fee", "paid", "money"],
-      a: "All Open Astrophysics Lab courses here are free — enrollment, learning, and the completion certificate process. Enroll: https://tally.so/r/xX75PJ"
-    },
-    {
-      keys: ["contact", "email", "instagram"],
-      a: "Email: kripitasrivat@gmail.com\nInstagram: https://www.instagram.com/kripitatheastronomer\nEnroll form: https://tally.so/r/xX75PJ"
-    }
-  ];
-
-  function retrieve(query) {
+  function courseDigest(maxChars) {
+    maxChars = maxChars || 3500;
     var kb = window.COURSE_KB || [];
-    var q = norm(query);
-    var words = q.split(" ").filter(function (w) { return w.length > 2; });
-    var best = null;
-    var bestScore = 0;
+    var out = [];
+    var n = 0;
     for (var i = 0; i < kb.length; i++) {
-      var item = kb[i];
-      var hay = norm(item.title + " " + (item.keywords || []).join(" ") + " " + item.text);
+      var t = String(kb[i].text).replace(/\s+/g, " ").trim().slice(0, 420);
+      var line = "• " + kb[i].course + " / " + kb[i].title + ": " + t;
+      if (n + line.length > maxChars) break;
+      out.push(line);
+      n += line.length;
+    }
+    return out.join("\n");
+  }
+
+  function relevantNotes(query, maxChars) {
+    maxChars = maxChars || 1200;
+    var kb = window.COURSE_KB || [];
+    var q = query.toLowerCase();
+    var words = q.split(/[^a-z0-9+]+/).filter(function (w) { return w.length > 2; });
+    var scored = kb.map(function (item) {
+      var hay = (item.title + " " + (item.keywords || []).join(" ") + " " + item.text).toLowerCase();
       var s = 0;
-      for (var j = 0; j < words.length; j++) {
-        if (hay.indexOf(words[j]) !== -1) s += 1;
-      }
-      if (s > bestScore) {
-        bestScore = s;
-        best = item;
-      }
+      for (var i = 0; i < words.length; i++) if (hay.indexOf(words[i]) !== -1) s += 2;
+      return { item: item, s: s };
+    }).filter(function (x) { return x.s > 0; })
+      .sort(function (a, b) { return b.s - a.s; })
+      .slice(0, 3);
+    var parts = [];
+    var n = 0;
+    for (var j = 0; j < scored.length; j++) {
+      var body = String(scored[j].item.text).replace(/\s+/g, " ").trim().slice(0, 450);
+      var line = scored[j].item.title + ": " + body;
+      if (n + line.length > maxChars) break;
+      parts.push(line);
+      n += line.length;
     }
-    if (!best || bestScore < 2) return null;
-    var body = String(best.text).replace(/\s+/g, " ").trim();
-    // Natural short answer from chunk
-    var sentences = body.split(/(?<=\.)\s+/).filter(function (x) { return x.length > 40; }).slice(0, 3);
-    if (!sentences.length) sentences = [body.slice(0, 400)];
+    return parts.join("\n");
+  }
+
+  function systemPrompt(query) {
+    var notes = relevantNotes(query) || courseDigest(2000);
     return (
-      "From our " + best.course + " materials (" + best.title + "):\n\n" +
-      sentences.join(" ") +
-      "\n\nIf you want, ask a follow-up about a specific module, the project, or enrollment."
+      "You are a helpful, friendly assistant for Open Astrophysics Lab — like ChatGPT, but your special knowledge is our free courses.\n" +
+      "You CAN answer general questions (greetings, science curiosity, study tips, everyday chat) in a natural way.\n" +
+      "When the topic is our courses, enrollment, certificates, modules, spectroscopy, HR diagrams, AI for Astronomy, Teachable Machine, labs, or Python for the course, prioritize the COURSE NOTES below and explain in your own words (do not paste raw notes).\n" +
+      "If notes don't cover something course-specific, say what's missing and still help generally.\n" +
+      "Keep answers clear and not too long. Links when useful: enroll https://tally.so/r/xX75PJ ; certificate https://tally.so/r/PdVor1 ; " +
+      "AI course https://open-astro-lab.github.io/AI-for-astronomy/ ; spectroscopy https://open-astro-lab.github.io/open-astrophysics-learning/ ; email kripitasrivat@gmail.com\n\n" +
+      "COURSE NOTES:\n" + notes
     );
   }
 
-  function answer(query) {
-    var q = norm(query);
-    if (!q) return "Type a question and I’ll help.";
+  async function callGemini(query) {
+    var key = localStorage.getItem("oal_gemini_key");
+    if (!key) throw new Error("no-key");
+    var contents = [];
+    // short history
+    var start = Math.max(0, history.length - 6);
+    for (var i = start; i < history.length; i++) {
+      contents.push({
+        role: history[i].role === "user" ? "user" : "model",
+        parts: [{ text: history[i].text }]
+      });
+    }
+    contents.push({ role: "user", parts: [{ text: systemPrompt(query) + "\n\nUser message: " + query }] });
 
-    // exact short greetings
-    for (var i = 0; i < FAQS.length; i++) {
-      var f = FAQS[i];
-      if (f.exact) {
-        for (var k = 0; k < f.keys.length; k++) {
-          if (q === f.keys[k] || q.indexOf(f.keys[k]) === 0 && q.length < f.keys[k].length + 8) {
-            return f.a;
-          }
+    var models = ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-flash-latest"];
+    var lastErr = null;
+    for (var m = 0; m < models.length; m++) {
+      try {
+        var url =
+          "https://generativelanguage.googleapis.com/v1beta/models/" +
+          models[m] +
+          ":generateContent?key=" +
+          encodeURIComponent(key);
+        var res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: contents,
+            generationConfig: { temperature: 0.75, maxOutputTokens: 700 }
+          })
+        });
+        var data = await res.json();
+        if (!res.ok) {
+          lastErr = (data.error && data.error.message) || res.status;
+          continue;
         }
+        var t =
+          data.candidates &&
+          data.candidates[0] &&
+          data.candidates[0].content &&
+          data.candidates[0].content.parts &&
+          data.candidates[0].content.parts.map(function (p) { return p.text || ""; }).join("");
+        if (t && t.trim()) return t.trim();
+      } catch (e) {
+        lastErr = e.message || e;
       }
     }
-    // keyword faqs
-    for (var i2 = 0; i2 < FAQS.length; i2++) {
-      var f2 = FAQS[i2];
-      if (f2.exact) continue;
-      for (var k2 = 0; k2 < f2.keys.length; k2++) {
-        if (q.indexOf(f2.keys[k2]) !== -1) return f2.a;
-      }
+    throw new Error(lastErr || "gemini failed");
+  }
+
+  async function callPollinations(query) {
+    // Keep prompt shorter for reliability
+    var notes = relevantNotes(query, 700);
+    var prompt =
+      "You are a friendly ChatGPT-like tutor for Open Astrophysics Lab. " +
+      "Answer naturally. Use course notes when relevant; otherwise answer generally.\n" +
+      (notes ? "Notes:\n" + notes + "\n" : "") +
+      "User: " + query + "\nAssistant:";
+    if (prompt.length > 1500) prompt = prompt.slice(0, 1500);
+    var url = "https://text.pollinations.ai/" + encodeURIComponent(prompt) + "?maxTokens=500";
+    var res = await fetch(url);
+    var text = await res.text();
+    if (!res.ok) throw new Error("pollinations " + res.status);
+    if (/free limit reached/i.test(text)) throw new Error("rate-limit");
+    text = text.trim();
+    if (text.length < 2) throw new Error("empty");
+    return text;
+  }
+
+  function offlineSmart(query) {
+    var q = query.toLowerCase().trim();
+    if (/^(hi|hello|hey|hii+|yo)\b/.test(q)) {
+      return "Hi! I can chat about almost anything, and I’m especially good with Open Astrophysics Lab courses — AI for Astronomy and Spectroscopy / HR diagrams. What’s up?";
     }
+    if (/how are you/.test(q)) return "Doing well. Ask me a course doubt or anything else you’re curious about.";
+    if (/thank/.test(q)) return "Glad to help!";
 
-    var fromCourse = retrieve(query);
-    if (fromCourse) return fromCourse;
-
+    var notes = relevantNotes(query, 900);
+    if (notes) {
+      return (
+        "Here’s the useful idea from our course materials:\n\n" +
+        notes.split("\n").slice(0, 2).join("\n\n") +
+        "\n\nAsk a follow-up if you want this explained more simply, or with an example."
+      );
+    }
     return (
-      "I’m not sure I caught that. You can ask about:\n" +
-      "• Saying hi / general help\n" +
-      "• Enrolling or certificates\n" +
-      "• AI for Astronomy (modules & project)\n" +
-      "• Spectroscopy, HR diagrams, lab/Python\n\n" +
-      "Or open the courses:\n" +
-      "https://open-astro-lab.github.io/AI-for-astronomy/\n" +
-      "https://open-astro-lab.github.io/open-astrophysics-learning/"
+      "I can discuss general topics and our lab courses. " +
+      "For the smartest ChatGPT-style answers, paste a free Gemini API key in the box under the chat (from https://aistudio.google.com/apikey). " +
+      "Or ask about enrollment, certificates, AI modules, spectra, or HR diagrams."
     );
   }
 
-  function ask(q) {
+  async function ask(q) {
     q = String(q || "").trim();
     if (!q) return;
     addMsg(q, "user");
-    addMsg(answer(q), "bot");
+    history.push({ role: "user", text: q });
+    var thinking = addMsg("Thinking…", "bot");
+    setBusy(true);
+
+    var reply = null;
+    // 1) Gemini if key (best ChatGPT-like quality, free tier)
+    try {
+      if (localStorage.getItem("oal_gemini_key")) reply = await callGemini(q);
+    } catch (e1) {
+      reply = null;
+    }
+    // 2) Free Pollinations generative
+    if (!reply) {
+      try {
+        reply = await callPollinations(q);
+      } catch (e2) {
+        reply = null;
+      }
+    }
+    // 3) Offline
+    if (!reply) reply = offlineSmart(q);
+
+    thinking.textContent = reply;
+    history.push({ role: "model", text: reply });
+    if (history.length > 12) history = history.slice(-12);
+    setBusy(false);
+    log.scrollTop = log.scrollHeight;
   }
 
   form.addEventListener("submit", function (e) {
@@ -195,7 +230,7 @@
   }
 
   addMsg(
-    "Hi! Ask me anything — hi, enrollment, certificates, AI for Astronomy, spectroscopy, HR diagrams, or the hands-on projects. I answer using Open Astrophysics Lab course info.",
+    "Hi! I’m your Open Astrophysics Lab assistant — chat about anything, and when it’s about our courses I’ll use the real course material. For the smartest replies, add a free Gemini key below (optional).",
     "bot"
   );
 })();
