@@ -100,39 +100,70 @@
     return text;
   }
 
-  function offlineReply(query) {
+
+  function isSmallTalk(query) {
     var q = query.toLowerCase().trim();
-    if (/^(hi|hello|hey|hii+|yo)\b/.test(q)) {
-      return "Hi! I can chat about general topics and I’m especially useful for Open Astrophysics Lab courses (AI for Astronomy & Spectroscopy). What do you want to know?";
+    q = q.replace(/[’']/g, "'");
+    // expand common chat slang
+    q = q.replace(/\br\b/g, "are").replace(/\bu\b/g, "you").replace(/\bur\b/g, "your");
+    q = q.replace(/\bhru\b/g, "how are you").replace(/\bhw r u\b/g, "how are you");
+    if (/^(hi|hello|hey|hii+|yo|sup|hola)\b/.test(q)) return "greet";
+    if (/how are you|how're you|how r you|how's it going|whats up|what's up|how do you do/.test(q)) return "howareyou";
+    if (/^(thanks|thank you|thx|ty)\b/.test(q)) return "thanks";
+    if (/who are you|what are you|your name/.test(q)) return "who";
+    if (/^ok\b|^okay\b|^cool\b|^nice\b|^great\b|^lol\b|^haha\b/.test(q)) return "ack";
+    return null;
+  }
+
+  function smallTalkReply(kind) {
+    if (kind === "greet") {
+      return "Hi! I can chat normally, and I can also help with Open Astrophysics Lab courses (AI for Astronomy and Spectroscopy / HR diagrams). What would you like to talk about?";
     }
-    if (/how are you/.test(q)) return "I’m good — ready when you are. Course doubt or anything else?";
-    if (/thank/.test(q)) return "You’re welcome!";
-    if (/who are you|what are you/.test(q)) {
-      return "I’m the free helper on the Open Astrophysics Lab site. No login needed. I answer general questions and use our course materials for lab-related ones.";
+    if (kind === "howareyou") {
+      return "I'm doing well, thanks for asking! How are you? If you have a course doubt or any other question, I'm here.";
     }
+    if (kind === "thanks") return "You're welcome! Ask anytime.";
+    if (kind === "who") {
+      return "I'm the free helper on the Open Astrophysics Lab website. No login needed. I answer general questions and use our course materials when you ask about what we teach.";
+    }
+    if (kind === "ack") return "Sounds good. What do you want to explore next?";
+    return "Hi! How can I help?";
+  }
+
+  function offlineReply(query) {
+    var kind = isSmallTalk(query);
+    if (kind) return smallTalkReply(kind);
+
+    var q = query.toLowerCase().trim();
     if (/enroll|sign up|register/.test(q)) {
       return "Enrollment is free for both courses: https://tally.so/r/xX75PJ — after finishing, request a certificate at https://tally.so/r/PdVor1 (emailed after review).";
     }
     if (/certificate|graduation/.test(q)) {
-      return "Certificates are free. Complete the course, then submit https://tally.so/r/PdVor1. They’re sent manually by email. Contact kripitasrivat@gmail.com if needed.";
+      return "Certificates are free. Complete the course, then submit https://tally.so/r/PdVor1. They're sent manually by email. Contact kripitasrivat@gmail.com if needed.";
     }
     if (/what is ai|machine learning|neural/.test(q)) {
       return "In our AI for Astronomy course, AI/machine learning means learning patterns from examples so computers can help with huge astronomy datasets — galaxy images, signals, surveys — more than people can label by hand. Module 1 covers the idea; Module 3 is a hands-on classifier project.";
     }
     if (/hr diagram|hertzsprung|main sequence/.test(q)) {
-      return "An H–R diagram compares stars’ temperature/color with luminosity. It’s a core tool in our spectroscopy/stellar course for understanding star types and evolution-related patterns, practiced with data and Python in the lab.";
+      return "An H–R diagram compares stars' temperature/color with luminosity. It's a core tool in our spectroscopy/stellar course for understanding star types and evolution-related patterns, practiced with data and Python in the lab.";
     }
     if (/spectroscop|spectrum|spectra/.test(q)) {
       return "Spectroscopy studies light by wavelength. Our course connects spectra to composition and motion (including Doppler ideas), alongside HR-diagram thinking and a Python lab: https://open-astro-lab.github.io/open-astrophysics-learning/";
     }
+    if (/ai for astronomy|courses|spectroscopy course/.test(q)) {
+      return "We offer two free courses:\n1) AI for Astronomy — https://open-astro-lab.github.io/AI-for-astronomy/\n2) Introduction to Spectroscopy / Open Astrophysics Learning — https://open-astro-lab.github.io/open-astrophysics-learning/\nEnroll: https://tally.so/r/xX75PJ";
+    }
 
-    var notes = relevantNotes(query, 800);
+    var notes = relevantNotes(query, 700);
     if (notes) {
-      return (
-        "From our course materials:\n\n" +
-        notes +
-        "\n\nAsk a follow-up if you want a simpler explanation or an example."
-      );
+      // Natural short rewrite style, not a raw dump header
+      var first = notes.split("\n")[0] || notes;
+      // strip course prefix noise
+      first = first.replace(/^[^:]+:\s*/, "");
+      var sentences = first.split(/(?<=\.)\s+/).filter(function (s) { return s.length > 30; }).slice(0, 2);
+      if (sentences.length) {
+        return sentences.join(" ") + "\n\nWant a simpler explanation or details from a specific module?";
+      }
     }
     return (
       "I can help with general questions and with our free courses (AI for Astronomy, Spectroscopy / HR diagrams). " +
@@ -146,6 +177,16 @@
     if (!q) return;
     addMsg(q, "user");
     history.push({ role: "user", text: q });
+
+    // Casual chat: answer instantly, never dump course text
+    var kind = isSmallTalk(q);
+    if (kind) {
+      var quick = smallTalkReply(kind);
+      addMsg(quick, "bot");
+      history.push({ role: "model", text: quick });
+      return;
+    }
+
     var thinking = addMsg("Thinking…", "bot");
     setBusy(true);
 
