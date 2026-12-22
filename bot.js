@@ -60,7 +60,7 @@
   function systemText(query) {
     var notes = courseNotes(query);
     return (
-      "You are the AI Help Bot for Open Astrophysics Lab — a warm, smart tutor like ChatGPT.\n" +
+      "You are the AI Help Bot for Open Astrophysics Lab — a warm, smart tutor.\n" +
       "Rules:\n" +
       "1) Answer ALL messages naturally, including slang, typos (hell≈hello), jokes, and general questions.\n" +
       "2) When the topic relates to our courses, use the COURSE NOTES below as your special knowledge. Explain in your own words; never dump raw notes or markdown tables.\n" +
@@ -177,7 +177,7 @@
   }
 
   addMsg(
-    "Hi! Ask me anything — slang, typos, general questions, or our courses. I’ll answer naturally and use Open Astrophysics Lab materials for course topics.",
+    "Hi! Ask me anything — general questions or our courses. I’ll answer naturally and use Open Astrophysics Lab materials for course topics.",
     "bot"
   );
 })();

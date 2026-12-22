@@ -26,7 +26,7 @@ export default {
       const notes = String(body.notes || "").slice(0, 4000);
       const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
       const system =
-        "You are a friendly ChatGPT-like assistant for Open Astrophysics Lab. " +
+        "You are a friendly assistant for Open Astrophysics Lab. " +
         "Answer general questions naturally. For course topics, use the notes and explain in your own words.\n" +
         "Notes:\n" + notes;
 
