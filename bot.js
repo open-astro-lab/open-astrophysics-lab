@@ -43,7 +43,7 @@
 
   function isSmallTalk(raw) {
     var q = expandSlang(raw);
-    if (/^(hi|hello|hey|hii+|yo|sup|hola)(\s|$)/.test(q)) return "greet";
+    if (/^(hi|hii+|hello|helo|hell+o*|hell|hey|yo|sup|hola)(\s|$|!|\.)/.test(q)) return "greet";
     if (/how are you|how's it going|whats up|what's up|how do you do/.test(q)) return "howareyou";
     if (/^(thanks|thank you|ty)(\s|$|!|\.)/.test(q)) return "thanks";
     if (/who are you|what are you|your name/.test(q)) return "who";
