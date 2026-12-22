@@ -906,3 +906,18 @@ h1 em {
   color: var(--muted);
   margin: 0;
 }
+
+
+/* Behind the Screens AJAX form feedback */
+.story-form-status {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.story-form-status.is-pending { color: var(--muted); background: var(--bg-elevated); }
+.story-form-status.is-success { color: #b8e7c6; background: rgba(65, 150, 95, 0.12); border-color: rgba(100, 190, 130, 0.35); }
+.story-form-status.is-error { color: #ffc1c1; background: rgba(190, 75, 75, 0.12); border-color: rgba(220, 110, 110, 0.35); }
+.story-form button:disabled { opacity: 0.75; cursor: wait; }
