@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <div class="stars" aria-hidden="true"></div>
@@ -27,6 +27,7 @@
         <button type="button" class="nav-link" data-tab="courses">Courses</button>
         <button type="button" class="nav-link" data-tab="tools">Tools &amp; Games</button>
         <button type="button" class="nav-link" data-tab="ai">AI Help Bot</button>
+        <button type="button" class="nav-link" data-tab="bts">Behind the Screens</button>
         <button type="button" class="nav-link" data-tab="contact">Contact Us</button>
       </nav>
     </div>
@@ -240,6 +241,300 @@
       </div>
     </section>
 
+
+    <!-- BEHIND THE SCREENS -->
+    <section id="panel-bts" class="panel">
+      <div class="bts-wrap">
+        <nav class="bts-subnav" id="bts-subnav" aria-label="Behind the Screens">
+          <button type="button" class="bts-link active" data-bts="overview">Overview</button>
+          <button type="button" class="bts-link" data-bts="about">About</button>
+          <button type="button" class="bts-link" data-bts="story">My Story</button>
+          <button type="button" class="bts-link" data-bts="researchers">Student Researchers</button>
+          <button type="button" class="bts-link" data-bts="projects">Research &amp; Projects</button>
+          <button type="button" class="bts-link bts-cta" data-bts="submit">Add More Stories</button>
+        </nav>
+
+        <div class="bts-view active" id="bts-overview">
+          <div class="page-hero">
+            <p class="eyebrow">Open Astrophysics Lab · Initiative</p>
+            <h1>Behind the Screens</h1>
+            <p class="hero-lead">
+              There is much more happening behind a student’s screen than most people ever get to see.
+              This section of Open Astrophysics Lab makes student research, code, experiments, and innovation visible —
+              not as a résumé wall, but as real work in progress.
+            </p>
+            <div class="hero-actions">
+              <button type="button" class="btn primary" data-bts="story">Read My Story</button>
+              <button type="button" class="btn ghost" data-bts="submit">Add More Stories</button>
+            </div>
+          </div>
+          <div class="section">
+            <div class="bts-pillars">
+              <article class="bts-pillar">
+                <h3>Research</h3>
+                <p>Independent questions, careful methods, and honest limits — including work that is still underway.</p>
+              </article>
+              <article class="bts-pillar">
+                <h3>Building</h3>
+                <p>Applications, tools, games, and computational projects students design, debug, and ship.</p>
+              </article>
+              <article class="bts-pillar">
+                <h3>Process</h3>
+                <p>Iterations, dead ends, hackathons, and lessons learned — not only final medals.</p>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <div class="bts-view" id="bts-about">
+          <div class="page-hero">
+            <p class="eyebrow">About the initiative</p>
+            <h1>What Behind the Screens is</h1>
+            <p class="hero-lead">
+              A dedicated section of <strong>Open Astrophysics Lab</strong> — not a separate organisation.
+              It exists so students who build, investigate, code, and pursue their own questions can share that work publicly.
+            </p>
+          </div>
+          <div class="section prose-block">
+            <p>
+              Meaningful student work is not limited to famous institutions, published papers, or certificate walls.
+              Behind the Screens highlights independent scientific research, software development, Python and AI projects,
+              prototypes, hackathons, game jams, and student-led initiatives — including the messy process that leads there.
+            </p>
+            <ul class="bts-list">
+              <li>Astronomy, physics, mathematics, chemistry, biology, computer science, engineering, AI, and interdisciplinary work</li>
+              <li>Awards and publications are welcome when they exist — they are never required to be featured</li>
+              <li>Stories are reviewed before publication, with care for privacy and consent (including for minors)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="bts-view" id="bts-story">
+          <div class="page-hero">
+            <p class="eyebrow">Profile</p>
+            <h1>My Story — Kripita Srivastava</h1>
+            <p class="hero-lead">
+              Grade 10 student from India. Founder of Open Astrophysics Lab.
+              A path from curiosity about space to spectroscopy research, programming, shipped projects, and teaching others.
+            </p>
+          </div>
+
+          <div class="section story-block">
+            <h2>Where it began</h2>
+            <p>
+              My interest in astronomy and astrophysics began in Grade 4. What started as curiosity about space
+              gradually became a serious interest in understanding the universe through science — learning astronomy,
+              exploring spectroscopy, developing programming skills, building projects, and eventually pursuing independent research.
+            </p>
+
+            <h2>Research and scientific work</h2>
+            <p>
+              My central scientific interest is astrophysics, particularly <strong>stellar spectroscopy</strong>.
+              I am currently working on independent research exploring a potential property for grouping stars based on
+              <strong>spectral morphology</strong>, including investigating whether this property could be independent of stellar temperature.
+            </p>
+            <p>The work involves stellar spectral datasets, preprocessing and quality assessment, Python analysis and visualisation,
+              exploring morphology and patterns, developing and critically testing a hypothesis, and thinking carefully about
+              reproducibility and the limits of available data.</p>
+            <div class="coming-research">
+              <h3>Research publication — coming soon</h3>
+              <p>
+                This research is ongoing and has not yet been published. Details, figures, and formal results will be shared
+                when the work is ready for publication. Nothing here claims a proven discovery.
+              </p>
+            </div>
+
+            <h2>Technical development and building</h2>
+            <p>
+              I am not only interested in learning science; I also enjoy using technology to build things —
+              Python, astronomy-related applications, interactive projects, GitHub, AI-assisted development,
+              and practical software at the intersection of astronomy, programming, and AI.
+            </p>
+            <div class="project-grid" id="story-projects">
+              <article class="project-card">
+                <h3>Open Astrophysics Lab</h3>
+                <p>Student-led initiative for free, accessible astronomy education (courses, tools, games, AI helper).</p>
+                <p class="meta">Role: Founder · Status: Live · Stack: web, education design</p>
+                <a href="https://open-astro-lab.github.io/open-astrophysics-lab/" target="_blank" rel="noopener">Live site →</a>
+              </article>
+              <article class="project-card">
+                <h3>AI for Astronomy (course)</h3>
+                <p>Free beginner course on AI/ML ideas and a hands-on astronomy image-classifier project.</p>
+                <p class="meta">Role: Creator · Status: Live · Stack: course design, web</p>
+                <a href="https://open-astro-lab.github.io/AI-for-astronomy/" target="_blank" rel="noopener">Course →</a>
+              </article>
+              <article class="project-card">
+                <h3>Open Astrophysics Learning</h3>
+                <p>Spectroscopy / stellar &amp; HR-diagram learning path with lab-oriented computational practice.</p>
+                <p class="meta">Role: Creator · Status: Live</p>
+                <a href="https://open-astro-lab.github.io/open-astrophysics-learning/" target="_blank" rel="noopener">Course →</a>
+              </article>
+              <article class="project-card">
+                <h3>Cold Case Files</h3>
+                <p>Interactive investigation experience around space hardware left behind — NASA Space Apps team project.</p>
+                <p class="meta">Role: Team developer · Status: Live</p>
+                <a href="https://nasaspaceapps-azure.vercel.app/" target="_blank" rel="noopener">Live app →</a>
+              </article>
+              <article class="project-card">
+                <h3>Astralis</h3>
+                <p>Interactive astronomy game for learning through play.</p>
+                <p class="meta">Status: Live</p>
+                <a href="https://astralis-one.vercel.app/" target="_blank" rel="noopener">Live app →</a>
+              </article>
+            </div>
+
+            <h2>Hackathons, competitions &amp; innovation</h2>
+            <ul class="bts-list">
+              <li><strong>Veritas AI Hackathon</strong> — Distinction Award, with an associated $750 scholarship.</li>
+              <li><strong>NASA Space Apps Challenge</strong> — team participation on a space-related project.</li>
+              <li><strong>Jabali game jams</strong> — game-development challenges; interactive projects under time constraints.</li>
+              <li><strong>INSPIRE Awards–MANAK</strong> — received ₹10,000 in government funding under the scheme to develop a prototype of the submitted idea (funding intended for prototype development; not described here as a national exhibition title).</li>
+            </ul>
+
+            <h2>Astronomy &amp; academic highlights</h2>
+            <p class="subtle">Supporting context — not the whole story.</p>
+            <ul class="bts-list">
+              <li>SOF NSO Gold Medalist for three consecutive years</li>
+              <li>IAAC Silver Honour; IAAC Ambassador</li>
+              <li>Literature review on exoplanets and spectroscopy published in the <em>Journal of Young Physicists</em></li>
+              <li>EDUVEA astrophysics internship, with a letter of recommendation</li>
+              <li>Teaching assistant for Introduction to Spectroscopy and Python for Astronomy</li>
+              <li>Astronomy telescope nights, workshops, camps, and citizen-science contributions</li>
+              <li>NISAR quiz winner</li>
+              <li>Third rank at district level in the astronomy category of Odyssey of the Mind</li>
+            </ul>
+
+            <h2>Courses &amp; learning</h2>
+            <p>
+              Learning experiences that fed into building and research — not a certificate gallery:
+              Introduction to Spectroscopy, Python for Astronomy, iAstronomers, ESRO Magica Bootcamp,
+              NAVARS EduTech, AI for Beginners, Girls Who Code.
+            </p>
+
+            <h2>Open Astrophysics Lab</h2>
+            <p>
+              I founded Open Astrophysics Lab to make astronomy learning more accessible.
+              OAL offers free courses including Introduction to Spectroscopy and AI for Astronomy,
+              and has reached more than 50 students — turning personal interest into opportunities for others.
+            </p>
+          </div>
+        </div>
+
+        <div class="bts-view" id="bts-researchers">
+          <div class="page-hero">
+            <p class="eyebrow">Directory</p>
+            <h1>Explore student researchers</h1>
+            <p class="hero-lead">
+              A growing showcase across disciplines. Awards and publications are optional — curiosity and real work matter more.
+            </p>
+          </div>
+          <div class="section">
+            <div class="discipline-chips">
+              <span>Astronomy</span><span>Physics</span><span>Mathematics</span><span>Chemistry</span>
+              <span>Biology</span><span>Computer science</span><span>Engineering</span><span>AI</span><span>Interdisciplinary</span>
+            </div>
+            <div class="researcher-grid">
+              <article class="researcher-card">
+                <p class="tag-line">Astronomy · Astrophysics · CS</p>
+                <h3>Kripita Srivastava</h3>
+                <p>Independent stellar spectroscopy research (ongoing); founder of Open Astrophysics Lab; builder of courses, tools, and games.</p>
+                <button type="button" class="btn ghost" data-bts="story">View story</button>
+              </article>
+              <article class="researcher-card placeholder-card">
+                <p class="tag-line">Your discipline</p>
+                <h3>More profiles coming</h3>
+                <p>Student researchers and builders from many fields will appear here after review.</p>
+                <button type="button" class="btn primary" data-bts="submit">Submit a story</button>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <div class="bts-view" id="bts-projects">
+          <div class="page-hero">
+            <p class="eyebrow">Work in the open</p>
+            <h1>Research and projects</h1>
+            <p class="hero-lead">Selected technical and educational projects connected to Open Astrophysics Lab and student building.</p>
+          </div>
+          <div class="section">
+            <div class="project-grid">
+              <article class="project-card">
+                <h3>Stellar spectral morphology research</h3>
+                <p>Ongoing independent research on a potential grouping property from spectral morphology; publication forthcoming.</p>
+                <p class="meta">Status: In progress · No public results claimed yet</p>
+              </article>
+              <article class="project-card">
+                <h3>OAL courses &amp; AI Help Bot</h3>
+                <p>Free courses and a course-grounded assistant on the lab site.</p>
+                <p class="meta">Status: Live</p>
+                <a href="#courses" data-tab="courses">Open courses tab →</a>
+              </article>
+              <article class="project-card">
+                <h3>Tools &amp; games library</h3>
+                <p>Astronomy and non-astronomy apps with topic/type filters on this site.</p>
+                <a href="#tools" data-tab="tools">Open Tools &amp; Games →</a>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <div class="bts-view" id="bts-submit">
+          <div class="page-hero">
+            <p class="eyebrow">Always open</p>
+            <h1>Add More Stories</h1>
+            <p class="hero-lead">
+              We’re constantly discovering new student researchers, developers, and innovators and sharing their journeys.
+              Many more stories are coming soon.
+            </p>
+            <p class="hero-lead">
+              Have a research journey, technical project, or scientific idea of your own? We’d love to hear about it.
+              Your work deserves to be seen.
+            </p>
+          </div>
+          <div class="section">
+            <div class="submit-notice">
+              <strong>Review before publish.</strong> Submissions are not posted automatically.
+              A mentor reviews each entry. If you are under 18, please get a parent/guardian’s permission before sharing personal details.
+              Do not include private addresses, phone numbers, or school IDs in the public story fields.
+            </div>
+            <form class="story-form" id="story-form">
+              <label>Name <input name="name" required placeholder="Full name" /></label>
+              <label>Preferred public display name <input name="display" required placeholder="How you want to appear" /></label>
+              <label>Short introduction <textarea name="intro" required rows="3" placeholder="Who you are and what you care about"></textarea></label>
+              <label>Research or project title <input name="title" required /></label>
+              <label>Discipline
+                <select name="discipline" required>
+                  <option value="">Select…</option>
+                  <option>Astronomy / astrophysics</option>
+                  <option>Physics</option>
+                  <option>Mathematics</option>
+                  <option>Chemistry</option>
+                  <option>Biology</option>
+                  <option>Computer science</option>
+                  <option>Engineering</option>
+                  <option>Artificial intelligence</option>
+                  <option>Interdisciplinary</option>
+                  <option>Other</option>
+                </select>
+              </label>
+              <label>Research question or project objective <textarea name="objective" required rows="3"></textarea></label>
+              <label>Methodology or development process <textarea name="method" rows="3"></textarea></label>
+              <label>Current progress and outcomes (if any) <textarea name="progress" rows="3"></textarea></label>
+              <label>Technical skills and tools <input name="skills" placeholder="e.g. Python, GitHub, electronics…" /></label>
+              <label>Achievements (optional) <input name="achievements" /></label>
+              <label>Supporting links <input name="links" placeholder="GitHub, site, paper preprint…" /></label>
+              <label class="check"><input type="checkbox" name="consent" required /> I confirm this information may be reviewed for possible publication on Open Astrophysics Lab, and I have permission to share it (parent/guardian permission if I am a minor).</label>
+              <p class="form-prototype-note">
+                Prototype submission: this form opens an email to the lab team with your answers for manual review.
+                It does not auto-publish profiles. A future integration can store submissions in a database or form backend.
+              </p>
+              <button type="submit" class="btn primary">Send for review</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- CONTACT -->
     <section id="panel-contact" class="panel">
       <div class="page-hero">
@@ -277,6 +572,6 @@
   <script src="config.js?v=3"></script>
   <script src="knowledge.js?v=3"></script>
   <script src="bot.js?v=3"></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
