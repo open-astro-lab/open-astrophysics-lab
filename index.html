@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <div class="stars" aria-hidden="true"></div>
@@ -143,39 +143,71 @@
         <p class="eyebrow">Built in-house</p>
         <h1>Tools &amp; games</h1>
         <p class="hero-lead">
-          Don’t only learn astronomy through our free courses — try apps and games made for explorers of the sky.
-          Some are designed purely for learning; others are closer to specialized research-style tools.
-          All of them are personally developed here at Open Astrophysics Lab, shaped by real needs learners
-          and researchers run into when studying the cosmos.
+          Not only free courses — try apps and games developed here. Some are for learning astronomy;
+          some are more specialized. Others are non-astronomy projects. Use the filters to find what you need.
         </p>
       </div>
 
-      <div class="tool-grid">
-        <a class="tool-card" href="https://astralis-one.vercel.app/" target="_blank" rel="noopener noreferrer">
-          <span class="tool-kind">Game</span>
+      <div class="filter-bar" id="tools-filters">
+        <div class="filter-group">
+          <span class="filter-label">Topic</span>
+          <button type="button" class="filter-btn active" data-filter-topic="all">All</button>
+          <button type="button" class="filter-btn" data-filter-topic="astronomy">Astronomy</button>
+          <button type="button" class="filter-btn" data-filter-topic="non-astronomy">Non-astronomy</button>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">Type</span>
+          <button type="button" class="filter-btn active" data-filter-type="all">All</button>
+          <button type="button" class="filter-btn" data-filter-type="tool">Tools</button>
+          <button type="button" class="filter-btn" data-filter-type="game">Games</button>
+        </div>
+      </div>
+
+      <div class="tool-grid" id="tool-grid">
+        <a class="tool-card" data-topic="astronomy" data-type="game" href="https://astralis-one.vercel.app/" target="_blank" rel="noopener noreferrer">
+          <div class="tag-row">
+            <span class="tag topic">Astronomy</span>
+            <span class="tag type">Game</span>
+          </div>
           <h3>Astralis</h3>
           <p>An interactive astronomy game — explore and play while you learn.</p>
           <span class="tool-link">Open app →</span>
         </a>
-        <a class="tool-card" href="https://nasaspaceapps-azure.vercel.app/" target="_blank" rel="noopener noreferrer">
-          <span class="tool-kind">Investigation</span>
+        <a class="tool-card" data-topic="astronomy" data-type="game" href="https://nasaspaceapps-azure.vercel.app/" target="_blank" rel="noopener noreferrer">
+          <div class="tag-row">
+            <span class="tag topic">Astronomy</span>
+            <span class="tag type">Game</span>
+          </div>
           <h3>Cold Case Files</h3>
-          <p>A space-archive investigation experience built for NASA Space Apps — explore hardware left among the stars.</p>
+          <p>A space-archive investigation experience — explore hardware left among the stars (NASA Space Apps project).</p>
           <span class="tool-link">Open app →</span>
         </a>
-        <a class="tool-card" href="https://www.jabali.ai/play/3bf7d197-b797-48f8-8f12-54badefc0948/create-from-scratch/unknown-forever/" target="_blank" rel="noopener noreferrer">
-          <span class="tool-kind">Interactive</span>
+        <a class="tool-card" data-topic="astronomy" data-type="game" href="https://www.jabali.ai/play/3bf7d197-b797-48f8-8f12-54badefc0948/create-from-scratch/unknown-forever/" target="_blank" rel="noopener noreferrer">
+          <div class="tag-row">
+            <span class="tag topic">Astronomy</span>
+            <span class="tag type">Game</span>
+          </div>
           <h3>Sky playground</h3>
           <p>An interactive experience to explore ideas in a playful, hands-on way.</p>
           <span class="tool-link">Open app →</span>
         </a>
+        <a class="tool-card" data-topic="non-astronomy" data-type="game" href="https://www.jabali.ai/play/757fd39e-0ddd-4d50-aa85-38bccaaf8fd6/create-from-scratch/mohalla-emergency/" target="_blank" rel="noopener noreferrer">
+          <div class="tag-row">
+            <span class="tag topic">Non-astronomy</span>
+            <span class="tag type">Game</span>
+          </div>
+          <h3>Mohalla Emergency</h3>
+          <p>A non-astronomy game experience — play and explore outside the space classroom.</p>
+          <span class="tool-link">Open app →</span>
+        </a>
       </div>
+
+      <p class="filter-empty" id="filter-empty" hidden>No items match these filters. Try another combination.</p>
 
       <div class="coming-banner">
         <h3>More on the way</h3>
         <p>
-          Many new tools and games developed here are coming soon.
-          As each one is ready, it will appear on this page.
+          New tools and games will be added here with the same tags so you can keep filtering as the library grows.
         </p>
       </div>
     </section>
@@ -245,6 +277,6 @@
   <script src="config.js?v=3"></script>
   <script src="knowledge.js?v=3"></script>
   <script src="bot.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

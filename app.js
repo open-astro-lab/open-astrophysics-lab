@@ -42,3 +42,52 @@
   if (document.getElementById("panel-" + hash)) showTab(hash);
   else showTab("home");
 })();
+
+  // Tools & Games filters (topic + type)
+  (function () {
+    var bar = document.getElementById("tools-filters");
+    var grid = document.getElementById("tool-grid");
+    var empty = document.getElementById("filter-empty");
+    if (!bar || !grid) return;
+
+    var topic = "all";
+    var type = "all";
+
+    function apply() {
+      var cards = grid.querySelectorAll(".tool-card");
+      var visible = 0;
+      for (var i = 0; i < cards.length; i++) {
+        var c = cards[i];
+        var tTopic = c.getAttribute("data-topic");
+        var tType = c.getAttribute("data-type");
+        var okTopic = topic === "all" || tTopic === topic;
+        var okType = type === "all" || tType === type;
+        var show = okTopic && okType;
+        if (show) {
+          c.removeAttribute("hidden");
+          visible++;
+        } else {
+          c.setAttribute("hidden", "");
+        }
+      }
+      if (empty) empty.hidden = visible > 0;
+    }
+
+    bar.addEventListener("click", function (e) {
+      var btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      if (btn.hasAttribute("data-filter-topic")) {
+        topic = btn.getAttribute("data-filter-topic");
+        var topicBtns = bar.querySelectorAll("[data-filter-topic]");
+        for (var i = 0; i < topicBtns.length; i++) topicBtns[i].classList.remove("active");
+        btn.classList.add("active");
+      }
+      if (btn.hasAttribute("data-filter-type")) {
+        type = btn.getAttribute("data-filter-type");
+        var typeBtns = bar.querySelectorAll("[data-filter-type]");
+        for (var j = 0; j < typeBtns.length; j++) typeBtns[j].classList.remove("active");
+        btn.classList.add("active");
+      }
+      apply();
+    });
+  })();
