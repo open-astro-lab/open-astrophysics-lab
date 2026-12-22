@@ -134,34 +134,5 @@
       showBts(id);
     });
 
-    var form = document.getElementById("story-form");
-    if (form) {
-      form.addEventListener("submit", function (e) {
-        e.preventDefault();
-        var fd = new FormData(form);
-        if (!fd.get("consent")) {
-          alert("Please confirm permission / consent before sending.");
-          return;
-        }
-        var body =
-          "Behind the Screens — story submission (for review, not auto-published)\n\n" +
-          "Name: " + fd.get("name") + "\n" +
-          "Display name: " + fd.get("display") + "\n" +
-          "Intro: " + fd.get("intro") + "\n" +
-          "Title: " + fd.get("title") + "\n" +
-          "Discipline: " + fd.get("discipline") + "\n" +
-          "Objective: " + fd.get("objective") + "\n" +
-          "Method: " + fd.get("method") + "\n" +
-          "Progress: " + fd.get("progress") + "\n" +
-          "Skills: " + fd.get("skills") + "\n" +
-          "Achievements: " + fd.get("achievements") + "\n" +
-          "Links: " + fd.get("links") + "\n" +
-          "Consent: yes\n";
-        var mailto =
-          "mailto:kripitasrivat@gmail.com?subject=" +
-          encodeURIComponent("Behind the Screens story: " + (fd.get("title") || "Submission")) +
-          "&body=" + encodeURIComponent(body);
-        window.location.href = mailto;
-      });
-    }
+    // Story form uses FormSubmit POST (no mailto intercept).
   })();
