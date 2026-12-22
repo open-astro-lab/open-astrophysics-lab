@@ -134,5 +134,73 @@
       showBts(id);
     });
 
-    // Story form uses FormSubmit POST (no mailto intercept).
+    // Submit Behind the Screens stories through FormSubmit's AJAX endpoint.
+    // Keep the form action/method as a non-JavaScript fallback.
+    var storyForm = document.getElementById("story-form");
+    var storyStatus = document.getElementById("story-form-status");
+    if (storyForm) {
+      storyForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (storyForm.dataset.submitting === "true") return;
+
+        var submitButton = storyForm.querySelector('button[type="submit"]');
+        var originalButtonText = submitButton ? submitButton.textContent : "Send for review";
+        if (storyStatus) {
+          storyStatus.hidden = false;
+          storyStatus.className = "story-form-status is-pending";
+          storyStatus.textContent = "Sending your story…";
+        }
+        storyForm.dataset.submitting = "true";
+        if (submitButton) {
+          submitButton.disabled = true;
+          submitButton.setAttribute("aria-busy", "true");
+          submitButton.textContent = "Sending…";
+        }
+
+        try {
+          var payload = {};
+          new FormData(storyForm).forEach(function (value, key) {
+            payload[key] = value;
+          });
+
+          var response = await fetch("https://formsubmit.co/ajax/kripitasrivat@gmail.com", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+            },
+            body: JSON.stringify(payload)
+          });
+          var result = await response.json();
+          var accepted = response.ok && (result.success === true || result.success === "true");
+          if (!accepted) {
+            throw new Error(result.message || "The form service could not accept the submission.");
+          }
+
+          storyForm.reset();
+          if (storyStatus) {
+            storyStatus.className = "story-form-status is-success";
+            storyStatus.textContent = "Submitted successfully! Thank you for sharing your work. We’ll review your story before anything is published and contact you if needed.";
+          }
+          if (submitButton) {
+            submitButton.textContent = "Submitted ✓";
+            submitButton.setAttribute("aria-busy", "false");
+          }
+          var fields = storyForm.querySelectorAll("input, textarea, select");
+          for (var i = 0; i < fields.length; i++) fields[i].disabled = true;
+        } catch (error) {
+          if (storyStatus) {
+            storyStatus.className = "story-form-status is-error";
+            storyStatus.textContent = "We couldn’t confirm your submission. Your entries are still here — please try again. " + (error && error.message ? error.message : "");
+          }
+          if (submitButton) {
+            submitButton.disabled = false;
+            submitButton.removeAttribute("aria-busy");
+            submitButton.textContent = originalButtonText;
+          }
+        } finally {
+          storyForm.dataset.submitting = "false";
+        }
+      });
+    }
   })();
