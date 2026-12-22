@@ -22,153 +22,198 @@
     input.disabled = b;
   }
 
-  function relevantNotes(query, maxChars) {
-    maxChars = maxChars || 1100;
-    var kb = window.COURSE_KB || [];
-    var q = (query || "").toLowerCase();
-    var words = q.split(/[^a-z0-9+]+/).filter(function (w) { return w.length > 2; });
-    var scored = kb
-      .map(function (item) {
-        var hay = (item.title + " " + (item.keywords || []).join(" ") + " " + item.text).toLowerCase();
-        var s = 0;
-        for (var i = 0; i < words.length; i++) {
-          if (hay.indexOf(words[i]) !== -1) s += 2;
-        }
-        return { item: item, s: s };
-      })
-      .filter(function (x) { return x.s > 0; })
-      .sort(function (a, b) { return b.s - a.s; })
-      .slice(0, 3);
-
-    var parts = [];
-    var n = 0;
-    for (var j = 0; j < scored.length; j++) {
-      var body = String(scored[j].item.text).replace(/\s+/g, " ").trim().slice(0, 400);
-      var line = scored[j].item.course + " — " + scored[j].item.title + ": " + body;
-      if (n + line.length > maxChars) break;
-      parts.push(line);
-      n += line.length;
-    }
-    return parts.join("\n");
-  }
-
-  function courseLinksBlock() {
-    return (
-      "Enroll free: https://tally.so/r/xX75PJ | Certificate: https://tally.so/r/PdVor1 | " +
-      "AI course: https://open-astro-lab.github.io/AI-for-astronomy/ | " +
-      "Spectroscopy: https://open-astro-lab.github.io/open-astrophysics-learning/"
-    );
-  }
-
-  async function callProxy(query) {
-    var proxy = (window.OAL_CHAT_PROXY || "").trim();
-    if (!proxy) throw new Error("no-proxy");
-    var res = await fetch(proxy, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        message: query,
-        notes: relevantNotes(query, 3500) || courseLinksBlock(),
-        history: history.slice(-6)
-      })
-    });
-    var data = await res.json();
-    if (!res.ok || !data.text) throw new Error("proxy-failed");
-    return String(data.text).trim();
-  }
-
-  async function callPollinations(query) {
-    var notes = relevantNotes(query, 650);
-    var prompt =
-      "You are a friendly ChatGPT-style assistant for Open Astrophysics Lab. " +
-      "Visitors do not use API keys. Answer naturally in short clear paragraphs. " +
-      "Handle greetings and general questions. For course topics use the notes and explain in your own words.\n" +
-      (notes ? "Course notes:\n" + notes + "\n" : "") +
-      "Useful links: " + courseLinksBlock() + "\n" +
-      "User: " + query + "\nAssistant:";
-    if (prompt.length > 1600) prompt = prompt.slice(0, 1600);
-
-    var url = "https://text.pollinations.ai/" + encodeURIComponent(prompt);
-    var res = await fetch(url);
-    var text = await res.text();
-    if (!res.ok) throw new Error("http " + res.status);
-    if (/free limit reached/i.test(text)) throw new Error("rate");
-    text = (text || "").trim();
-    if (text.length < 2) throw new Error("empty");
-    // strip obvious prompt echoes
-    if (/^You are a friendly/i.test(text)) throw new Error("bad");
-    return text;
-  }
-
-
-  function isSmallTalk(query) {
-    var q = query.toLowerCase().trim();
+  function expandSlang(q) {
+    q = String(q || "").toLowerCase().trim();
     q = q.replace(/[’']/g, "'");
-    // expand common chat slang
-    q = q.replace(/\br\b/g, "are").replace(/\bu\b/g, "you").replace(/\bur\b/g, "your");
-    q = q.replace(/\bhru\b/g, "how are you").replace(/\bhw r u\b/g, "how are you");
-    if (/^(hi|hello|hey|hii+|yo|sup|hola)\b/.test(q)) return "greet";
-    if (/how are you|how're you|how r you|how's it going|whats up|what's up|how do you do/.test(q)) return "howareyou";
-    if (/^(thanks|thank you|thx|ty)\b/.test(q)) return "thanks";
+    q = q.replace(/\bhru\b/g, "how are you");
+    q = q.replace(/\bhw\b/g, "how");
+    q = q.replace(/\br\b/g, "are");
+    q = q.replace(/\bu\b/g, "you");
+    q = q.replace(/\bur\b/g, "your");
+    q = q.replace(/\bw\b/g, "what");
+    q = q.replace(/\bcud\b/g, "could");
+    q = q.replace(/\bwud\b/g, "would");
+    q = q.replace(/\bplz\b/g, "please");
+    q = q.replace(/\bthx\b/g, "thanks");
+    q = q.replace(/\btho\b/g, "though");
+    q = q.replace(/\bn\b/g, "and");
+    q = q.replace(/\s+/g, " ").trim();
+    return q;
+  }
+
+  function isSmallTalk(raw) {
+    var q = expandSlang(raw);
+    if (/^(hi|hello|hey|hii+|yo|sup|hola)(\s|$)/.test(q)) return "greet";
+    if (/how are you|how's it going|whats up|what's up|how do you do/.test(q)) return "howareyou";
+    if (/^(thanks|thank you|ty)(\s|$|!|\.)/.test(q)) return "thanks";
     if (/who are you|what are you|your name/.test(q)) return "who";
-    if (/^ok\b|^okay\b|^cool\b|^nice\b|^great\b|^lol\b|^haha\b/.test(q)) return "ack";
+    if (/^(ok|okay|cool|nice|great|lol|haha|yes|yeah|yep|no|nope)(\s|$|!|\.)/.test(q)) return "ack";
     return null;
   }
 
   function smallTalkReply(kind) {
     if (kind === "greet") {
-      return "Hi! I can chat normally, and I can also help with Open Astrophysics Lab courses (AI for Astronomy and Spectroscopy / HR diagrams). What would you like to talk about?";
+      return "Hi! Ask me anything — slang is fine. I can chat generally or help with Open Astrophysics Lab courses (AI for Astronomy, Spectroscopy / HR diagrams).";
     }
     if (kind === "howareyou") {
-      return "I'm doing well, thanks for asking! How are you? If you have a course doubt or any other question, I'm here.";
+      return "I'm doing well, thanks! How about you? I can help with course doubts or random questions too.";
     }
-    if (kind === "thanks") return "You're welcome! Ask anytime.";
+    if (kind === "thanks") return "You're welcome!";
     if (kind === "who") {
-      return "I'm the free helper on the Open Astrophysics Lab website. No login needed. I answer general questions and use our course materials when you ask about what we teach.";
+      return "I'm the free assistant on the Open Astrophysics Lab site. No login. I answer everyday questions and course questions from our materials.";
     }
-    if (kind === "ack") return "Sounds good. What do you want to explore next?";
-    return "Hi! How can I help?";
+    return "Got it. What do you want to know next?";
+  }
+
+  function bestCourseBits(query) {
+    var kb = window.COURSE_KB || [];
+    var q = expandSlang(query);
+    // boost single-topic aliases
+    var aliases = {
+      ai: "what is ai machine learning",
+      ml: "machine learning",
+      "artificial intelligence": "what is ai",
+      spectrum: "spectroscopy spectrum",
+      spectra: "spectroscopy",
+      spectroscopy: "spectroscopy spectrum",
+      hr: "hr diagram",
+      "hr diagram": "hr diagram luminosity temperature",
+      enroll: "enroll certificate",
+      certificate: "certificate graduation"
+    };
+    var search = q;
+    Object.keys(aliases).forEach(function (k) {
+      if (q === k || q.indexOf(k) !== -1) search += " " + aliases[k];
+    });
+    var words = search.split(/[^a-z0-9+]+/).filter(function (w) { return w.length > 1; });
+    var scored = kb
+      .map(function (item) {
+        var hay = (item.title + " " + (item.keywords || []).join(" ") + " " + item.text).toLowerCase();
+        var s = 0;
+        for (var i = 0; i < words.length; i++) {
+          if (hay.indexOf(words[i]) !== -1) s += words[i].length > 3 ? 3 : 1;
+        }
+        return { item: item, s: s };
+      })
+      .filter(function (x) { return x.s > 0; })
+      .sort(function (a, b) { return b.s - a.s; });
+    return scored.slice(0, 2).map(function (x) {
+      return {
+        title: x.item.title,
+        course: x.item.course,
+        text: String(x.item.text).replace(/\s+/g, " ").trim()
+      };
+    });
+  }
+
+  function naturalFromCourse(query) {
+    var bits = bestCourseBits(query);
+    var q = expandSlang(query);
+
+    // High-signal short answers for common course topics
+    if (/^(ai|ml|artificial intelligence|what is ai|whats ai|what's ai)\b/.test(q) || q === "ai") {
+      return (
+        "AI (artificial intelligence), in our AI for Astronomy course, means computer systems that learn patterns from data instead of following only fixed rules. " +
+        "Machine learning is the usual method: train on many examples, then make predictions on new data. " +
+        "Astronomy uses this because surveys produce more images and signals than people can label by hand — galaxies, transients, exoplanet clues, and more. " +
+        "In the course: Module 1 builds the idea, Module 2 shows research uses, Module 3 is a hands-on image classifier with Teachable Machine.\n" +
+        "Course: https://open-astro-lab.github.io/AI-for-astronomy/"
+      );
+    }
+    if (/enroll|sign up|register/.test(q)) {
+      return "You can enroll free here (same form for both courses): https://tally.so/r/xX75PJ\nAfter you finish, certificate form: https://tally.so/r/PdVor1";
+    }
+    if (/certificate|graduation/.test(q)) {
+      return "Certificates are free. Finish the modules/project, submit https://tally.so/r/PdVor1, and we email the certificate after review (not automatic).";
+    }
+    if (/hr diagram|hertzsprung|main sequence/.test(q)) {
+      return (
+        "An H–R diagram plots stars by temperature/color against luminosity. " +
+        "It helps classify stars (for example the main sequence) and is a core idea in our spectroscopy / stellar course, practiced with data and Python in the lab.\n" +
+        "https://open-astro-lab.github.io/open-astrophysics-learning/"
+      );
+    }
+    if (/spectroscop|spectrum|spectra/.test(q)) {
+      return (
+        "Spectroscopy studies light sorted by wavelength. Features in a spectrum can reveal composition and motion (Doppler shifts). " +
+        "Our free course ties this to stellar ideas and an HR-diagram / Python lab.\n" +
+        "https://open-astro-lab.github.io/open-astrophysics-learning/"
+      );
+    }
+
+    if (!bits.length) return null;
+    var t = bits[0].text;
+    // pick 2 readable sentences
+    var sentences = t.split(/(?<=\.)\s+/).filter(function (s) {
+      return s.length > 40 && !/^\|/.test(s) && !/^---/.test(s) && s.indexOf("Start Module") === -1;
+    }).slice(0, 2);
+    if (!sentences.length) {
+      sentences = [t.slice(0, 320)];
+    }
+    return (
+      sentences.join(" ") +
+      "\n\n(From " + bits[0].course + " — " + bits[0].title + ".) Ask if you want a simpler version or the next module."
+    );
+  }
+
+  async function callPollinations(query) {
+    var q = expandSlang(query);
+    var bits = bestCourseBits(query);
+    var hint = "";
+    if (bits.length) {
+      hint = bits[0].text.replace(/\s+/g, " ").slice(0, 180);
+    }
+    // VERY short prompt — long prompts fail on free tier
+    var prompt =
+      "Friendly tutor for Open Astrophysics Lab. Answer in 2-4 natural sentences. Slang is ok.\n" +
+      (hint ? "Hint from course: " + hint + "\n" : "") +
+      "Student: " + q + "\nTutor:";
+    if (prompt.length > 500) prompt = prompt.slice(0, 500);
+
+    var url = "https://text.pollinations.ai/" + encodeURIComponent(prompt);
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 12000);
+    try {
+      var res = await fetch(url, { signal: controller.signal });
+      clearTimeout(timer);
+      var text = await res.text();
+      if (!res.ok) throw new Error(String(res.status));
+      if (/free limit reached|payment required|402/i.test(text)) throw new Error("limit");
+      text = (text || "").trim();
+      if (text.length < 3) throw new Error("empty");
+      if (/^Friendly tutor|^Student:|^Tutor:/i.test(text)) throw new Error("echo");
+      return text;
+    } catch (e) {
+      clearTimeout(timer);
+      throw e;
+    }
+  }
+
+  async function callProxy(query) {
+    var proxy = (window.OAL_CHAT_PROXY || "").trim();
+    if (!proxy) throw new Error("no-proxy");
+    var bits = bestCourseBits(query);
+    var notes = bits
+      .map(function (b) { return b.course + " / " + b.title + ": " + b.text.slice(0, 500); })
+      .join("\n");
+    var res = await fetch(proxy, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: query, notes: notes, history: history.slice(-6) })
+    });
+    var data = await res.json();
+    if (!data.text) throw new Error("proxy");
+    return String(data.text).trim();
   }
 
   function offlineReply(query) {
     var kind = isSmallTalk(query);
     if (kind) return smallTalkReply(kind);
-
-    var q = query.toLowerCase().trim();
-    if (/enroll|sign up|register/.test(q)) {
-      return "Enrollment is free for both courses: https://tally.so/r/xX75PJ — after finishing, request a certificate at https://tally.so/r/PdVor1 (emailed after review).";
-    }
-    if (/certificate|graduation/.test(q)) {
-      return "Certificates are free. Complete the course, then submit https://tally.so/r/PdVor1. They're sent manually by email. Contact kripitasrivat@gmail.com if needed.";
-    }
-    if (/what is ai|machine learning|neural/.test(q)) {
-      return "In our AI for Astronomy course, AI/machine learning means learning patterns from examples so computers can help with huge astronomy datasets — galaxy images, signals, surveys — more than people can label by hand. Module 1 covers the idea; Module 3 is a hands-on classifier project.";
-    }
-    if (/hr diagram|hertzsprung|main sequence/.test(q)) {
-      return "An H–R diagram compares stars' temperature/color with luminosity. It's a core tool in our spectroscopy/stellar course for understanding star types and evolution-related patterns, practiced with data and Python in the lab.";
-    }
-    if (/spectroscop|spectrum|spectra/.test(q)) {
-      return "Spectroscopy studies light by wavelength. Our course connects spectra to composition and motion (including Doppler ideas), alongside HR-diagram thinking and a Python lab: https://open-astro-lab.github.io/open-astrophysics-learning/";
-    }
-    if (/ai for astronomy|courses|spectroscopy course/.test(q)) {
-      return "We offer two free courses:\n1) AI for Astronomy — https://open-astro-lab.github.io/AI-for-astronomy/\n2) Introduction to Spectroscopy / Open Astrophysics Learning — https://open-astro-lab.github.io/open-astrophysics-learning/\nEnroll: https://tally.so/r/xX75PJ";
-    }
-
-    var notes = relevantNotes(query, 700);
-    if (notes) {
-      // Natural short rewrite style, not a raw dump header
-      var first = notes.split("\n")[0] || notes;
-      // strip course prefix noise
-      first = first.replace(/^[^:]+:\s*/, "");
-      var sentences = first.split(/(?<=\.)\s+/).filter(function (s) { return s.length > 30; }).slice(0, 2);
-      if (sentences.length) {
-        return sentences.join(" ") + "\n\nWant a simpler explanation or details from a specific module?";
-      }
-    }
+    var course = naturalFromCourse(query);
+    if (course) return course;
     return (
-      "I can help with general questions and with our free courses (AI for Astronomy, Spectroscopy / HR diagrams). " +
-      "Try asking about a topic, a module, enrollment, or certificates.\n" +
-      courseLinksBlock()
+      "I can chat about general topics and our free courses. Try: what is AI, HR diagram, spectroscopy, how to enroll, or a module question.\n" +
+      "Enroll: https://tally.so/r/xX75PJ"
     );
   }
 
@@ -178,7 +223,6 @@
     addMsg(q, "user");
     history.push({ role: "user", text: q });
 
-    // Casual chat: answer instantly, never dump course text
     var kind = isSmallTalk(q);
     if (kind) {
       var quick = smallTalkReply(kind);
@@ -191,18 +235,13 @@
     setBusy(true);
 
     var reply = null;
-    try {
-      reply = await callProxy(q);
-    } catch (e0) {
-      reply = null;
-    }
+    // Prefer owner proxy if configured
+    try { reply = await callProxy(q); } catch (e0) { reply = null; }
+    // Free generative short-prompt API
     if (!reply) {
-      try {
-        reply = await callPollinations(q);
-      } catch (e1) {
-        reply = null;
-      }
+      try { reply = await callPollinations(q); } catch (e1) { reply = null; }
     }
+    // Course-grounded natural offline (not a raw dump)
     if (!reply) reply = offlineReply(q);
 
     thinking.textContent = reply;
@@ -225,7 +264,7 @@
   }
 
   addMsg(
-    "Hi! No login or API key needed. Ask anything — general questions are fine, and for our courses I’ll use Open Astrophysics Lab materials.",
+    "Hi! Slang is fine (like \"how r u\"). Ask general questions or course topics — AI, spectra, HR diagrams, enrollment, modules.",
     "bot"
   );
 })();
