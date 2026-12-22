@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <div class="stars" aria-hidden="true"></div>
@@ -497,7 +497,12 @@
               A mentor reviews each entry. If you are under 18, please get a parent/guardian’s permission before sharing personal details.
               Do not include private addresses, phone numbers, or school IDs in the public story fields.
             </div>
-            <form class="story-form" id="story-form">
+            <form class="story-form" id="story-form" action="https://formsubmit.co/kripitasrivat@gmail.com" method="POST">
+              <input type="hidden" name="_subject" value="Behind the Screens — new story submission (for review)" />
+              <input type="hidden" name="_captcha" value="false" />
+              <input type="hidden" name="_template" value="table" />
+              <input type="hidden" name="_next" value="https://open-astro-lab.github.io/open-astrophysics-lab/#bts" />
+              <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
               <label>Name <input name="name" required placeholder="Full name" /></label>
               <label>Preferred public display name <input name="display" required placeholder="How you want to appear" /></label>
               <label>Short introduction <textarea name="intro" required rows="3" placeholder="Who you are and what you care about"></textarea></label>
@@ -525,8 +530,8 @@
               <label>Supporting links <input name="links" placeholder="GitHub, site, paper preprint…" /></label>
               <label class="check"><input type="checkbox" name="consent" required /> I confirm this information may be reviewed for possible publication on Open Astrophysics Lab, and I have permission to share it (parent/guardian permission if I am a minor).</label>
               <p class="form-prototype-note">
-                Prototype submission: this form opens an email to the lab team with your answers for manual review.
-                It does not auto-publish profiles. A future integration can store submissions in a database or form backend.
+                Submissions are emailed directly to the lab for <strong>manual review</strong> before anything is published.
+                Profiles are never auto-posted. Powered by a secure form relay (FormSubmit).
               </p>
               <button type="submit" class="btn primary">Send for review</button>
             </form>
@@ -572,6 +577,6 @@
   <script src="config.js?v=3"></script>
   <script src="knowledge.js?v=3"></script>
   <script src="bot.js?v=3"></script>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
