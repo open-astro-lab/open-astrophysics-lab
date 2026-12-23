@@ -33,12 +33,15 @@ window.addEventListener("message", async function (event) {
     const bootstrap = [
       "import json",
       "data = json.loads(data_json)",
+      "__oal_plots = []",
       "def plot(kind, x, y, title, xlabel, ylabel):",
-      "    print('__OAL_PLOT__' + json.dumps({'kind': kind, 'x': x, 'y': y, 'title': title, 'xlabel': xlabel, 'ylabel': ylabel}))"
+      "    __oal_plots.append({'kind': str(kind), 'x': list(x), 'y': list(y), 'title': str(title), 'xlabel': str(xlabel), 'ylabel': str(ylabel)})"
     ].join("\n");
     await runtime.runPythonAsync(bootstrap);
+    await runtime.runPythonAsync("__oal_plots = []");
     await runtime.runPythonAsync(message.code);
-    send({type:"result", id:message.id, output:output});
+    const plots = runtime.runPython("json.dumps(__oal_plots)");
+    send({type:"result", id:message.id, output:output, plots:plots});
   } catch (error) {
     send({type:"result", id:message.id, output:"", error:String(error)});
   }
