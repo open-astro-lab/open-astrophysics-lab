@@ -8,7 +8,7 @@ async function getRuntime(){
  if(pyodide)return pyodide;
  if(loading)return loading;
  loading=(async()=>{
-  importScripts("https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js");
+  await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js";script.onload=resolve;script.onerror=()=>reject(new Error("Could not load Pyodide."));document.head.appendChild(script);});
   pyodide=await loadPyodide();
   return pyodide;
  })();
