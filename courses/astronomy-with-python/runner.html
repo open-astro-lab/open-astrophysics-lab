@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>OAL Python runner</title></head><body>
+<script>
+"use strict";
+let pyodide = null, loading = null;
+function send(message) { window.parent.postMessage(message, "*"); }
+async function getRuntime() {
+  if (pyodide) return pyodide;
+  if (loading) return loading;
+  loading = (async function () {
+    await new Promise(function (resolve, reject) {
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js";
+      script.onload = resolve;
+      script.onerror = function () { reject(new Error("Could not load Pyodide.")); };
+      document.head.appendChild(script);
+    });
+    pyodide = await loadPyodide();
+    return pyodide;
+  })();
+  return loading;
+}
+window.addEventListener("message", async function (event) {
+  const message = event.data || {};
+  if (message.type !== "run") return;
+  try {
+    send({type:"status", id:message.id, message:"Loading Python in an isolated browser frame…"});
+    const runtime = await getRuntime();
+    runtime.globals.set("data_json", JSON.stringify(message.data));
+    let output = "";
+    runtime.setStdout({batched:function (value) { output += value; }});
+    runtime.setStderr({batched:function (value) { output += "ERROR: " + value; }});
+    const bootstrap = [
+      "import json",
+      "data = json.loads(data_json)",
+      "def plot(kind, x, y, title, xlabel, ylabel):",
+      "    print('__OAL_PLOT__' + json.dumps({'kind': kind, 'x': x, 'y': y, 'title': title, 'xlabel': xlabel, 'ylabel': ylabel}))"
+    ].join("\n");
+    await runtime.runPythonAsync(bootstrap);
+    await runtime.runPythonAsync(message.code);
+    send({type:"result", id:message.id, output:output});
+  } catch (error) {
+    send({type:"result", id:message.id, output:"", error:String(error)});
+  }
+});
+send({type:"runner-loaded"});
+</script></body></html>

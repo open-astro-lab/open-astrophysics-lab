@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn Astronomy with Python | Open Astrophysics Lab</title>
+<meta name="description" content="Learn Python by investigating astronomy: explore the Moon, planets, variable stars, asteroids, stellar populations, exoplanets and spectra in ten interactive coding labs.">
+<link rel="canonical" href="https://open-astro-lab.github.io/open-astrophysics-lab/courses/astronomy-with-python/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Open Astrophysics Lab">
+<meta property="og:title" content="Learn Astronomy with Python | Open Astrophysics Lab">
+<meta property="og:description" content="Ten hands-on astronomy investigations with an in-browser Python editor.">
+<meta property="og:url" content="https://open-astro-lab.github.io/open-astrophysics-lab/courses/astronomy-with-python/">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../styles.css?v=7"><link rel="stylesheet" href="course.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"Learn Astronomy with Python","description":"A hands-on beginner course teaching Python through ten astronomy investigations, with browser-based code execution and interactive visualisations.","provider":{"@type":"EducationalOrganization","name":"Open Astrophysics Lab","url":"https://open-astro-lab.github.io/open-astrophysics-lab/"},"isAccessibleForFree":true,"courseMode":"online","educationalLevel":"Beginner"}</script>
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+<header class="site-header"><div class="header-inner">
+<a href="../../#home" class="logo"><span class="logo-mark">✦</span><span class="logo-text">Open Astrophysics Lab</span></a>
+<nav class="page-nav" aria-label="Main navigation"><a class="nav-link" href="../../#home">Home</a><a class="nav-link" href="../../#courses">Courses</a><a class="nav-link" href="../../#tools">Tools &amp; Games</a><a class="nav-link" href="../../#bts">Behind the Screens</a></nav>
+</div></header>
+<main class="python-course">
+<section class="py-hero">
+<p class="eyebrow">OAL COURSE · BEGINNER FRIENDLY · FREE</p>
+<h1>Learn Astronomy with <em>Python</em></h1>
+<p class="hero-lead">Don't learn Python in the abstract. Use it to investigate the universe. Ask a scientific question, write code, run it, interpret the result, and then change the investigation yourself.</p>
+<div class="py-hero-meta"><span>10 investigations</span><span>In-browser Python</span><span>Guided → independent</span></div>
+<a class="btn primary" href="#lab">Start investigating</a>
+</section>
+<section class="py-how section">
+<h2 class="section-title">How each investigation works</h2>
+<div class="py-steps"><article><b>01 · Discover</b><p>Start with a question astronomers can investigate.</p></article><article><b>02 · Code</b><p>Write and run Python in the course workspace.</p></article><article><b>03 · Understand</b><p>Connect the output to the science and the code.</p></article><article><b>04 · Investigate</b><p>Change a value, test a prediction, and explain what changed.</p></article></div>
+</section>
+<section id="lab" class="py-lab-section">
+<div class="py-lab-heading"><div><p class="eyebrow">YOUR WORKSPACE</p><h2>Choose an investigation</h2><p>Each lab includes its question, dataset notes, starter code, and a coding coach.</p></div><div class="py-progress"><strong id="py-complete">0 / 10</strong><span>labs explored on this device</span></div></div>
+<div class="py-workspace">
+<aside class="py-sidebar"><div class="py-sidebar-label">INVESTIGATIONS</div><nav id="py-lessons" aria-label="Course investigations"></nav><p class="py-sidebar-note">Your progress is stored locally in this browser only. It is not sent to OAL.</p></aside>
+<div class="py-main">
+<div class="py-lesson-head"><div><p class="eyebrow" id="py-kicker">INVESTIGATION 01</p><h3 id="py-title">Exploring the Moon</h3></div><span class="py-level" id="py-level">Beginner</span></div>
+<p class="py-question" id="py-question"></p>
+<div class="py-lesson-copy" id="py-description"></div>
+<div class="py-data-note"><strong>Dataset &amp; provenance</strong><p id="py-data-note"></p><a id="py-source" href="https://science.nasa.gov/moon/" target="_blank" rel="noopener noreferrer">Open source reference ↗</a></div>
+<div class="py-editor-label"><label for="py-code">YOUR PYTHON CODE</label><span>Python runs locally in your browser using Pyodide.</span></div>
+<div class="py-editor-wrap"><textarea id="py-code" spellcheck="false" aria-label="Python code editor"></textarea></div>
+<div class="py-actions"><button class="btn primary" id="py-run" type="button">▶ Run code</button><button class="btn ghost" id="py-reset" type="button">Reset starter code</button><button class="btn ghost" id="py-hint" type="button">Give me a hint</button></div>
+<div class="py-runtime" id="py-runtime" role="status">Python runtime loads when you run your first investigation. An internet connection is required for the first load.</div>
+<div class="py-output-grid"><section class="py-output"><div class="py-output-title">CONSOLE OUTPUT</div><pre id="py-console">Run your code to see the result here.</pre></section><section class="py-output"><div class="py-output-title">VISUAL RESULT</div><div id="py-chart" class="py-chart"><span>Your chart will appear here.</span></div></section></div>
+<div class="py-coach"><div class="py-coach-top"><div><p class="eyebrow">OAL CODING COACH</p><h4 id="py-coach-title">Think like a programmer</h4></div><span class="py-coach-mark">✦</span></div><p id="py-coach-text"></p><div class="py-coach-question" id="py-task"></div></div>
+<div class="py-complete-row"><div><strong>Finished this investigation?</strong><p>Mark it explored after running the code and considering the question.</p></div><button class="btn ghost" id="py-mark" type="button">Mark as explored</button></div>
+<div class="py-next-row"><button class="btn ghost" id="py-prev" type="button">← Previous</button><button class="btn primary" id="py-next" type="button">Next investigation →</button></div>
+</div></div>
+</section>
+<section id="graduation" class="section py-graduation">
+<div class="py-graduation-inner">
+<p class="eyebrow">YOUR NEXT STEP · COURSE COMPLETION</p>
+<h2 class="section-title">Complete the course. Share your work. Earn your certificate.</h2>
+<p class="prose">Finished all ten astronomy investigations? Your final step will be to complete the Open Astrophysics Lab graduation form to request your free certificate of completion.</p>
+<div class="py-graduation-evidence">
+<h3>Prepare your work samples</h3>
+<p>Keep screenshots that show your own work from the course. Your evidence should make it possible to see what you investigated and what your Python code produced.</p>
+<ul>
+<li>Screenshots of your Python code in the editor.</li>
+<li>Screenshots of the console output and visualisations from your investigations.</li>
+<li>For your final mini-investigation, include the result and your explanation of what it suggests and what its limitations are.</li>
+</ul>
+</div>
+<div class="py-graduation-callout">
+<strong>Graduation form link coming soon</strong>
+<p>OAL is updating its common graduation form to include this course. Once it is ready, the form will be linked here. You will be able to submit your details and attach screenshots of your work to request your certificate.</p>
+<span class="py-graduation-status">The course is free, and the certificate of completion is free.</span>
+</div>
+</div>
+</section>
+<section class="section py-course-notes"><h2 class="section-title">A note about scientific data</h2><p class="prose">Astronomy uses several kinds of data: measured observations, catalogued reference values, calculated quantities, and simulated models. Each lab labels its dataset accordingly. A simulated light curve is useful for learning analysis, but it is not presented as an observed star. Source references are provided where published reference data are used.</p><p class="prose">The browser-based Python runtime is supplied by Pyodide. Code executes on your device; OAL does not receive your code or console output. The course does not upload or save work to an OAL account.</p></section>
+</main>
+<footer class="site-footer"><div class="footer-inner"><p><strong>Open Astrophysics Lab</strong> — free courses, tools, and games for astronomy learners worldwide.</p><p class="footer-meta"><a href="../../#courses">Return to all OAL courses</a></p></div></footer>
+<script src="course.js?v=1"></script>
+</body></html>
