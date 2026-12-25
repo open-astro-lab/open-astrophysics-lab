@@ -472,7 +472,7 @@ function drawPlot(kind, x, y, title, xlabel, ylabel) {
     throw new Error('Chart type must be "bar", "line" or "scatter".');
   }
   el("text", { x: width / 2, y: height - 7, "text-anchor": "middle", class: "chart-label" }, xlabel);
-  el("text", { x: 13, y: height / 2, transform: "rotate(-90 13 ' + height / 2 + ')", "text-anchor": "middle", class: "chart-label" }, ylabel);
+  el("text", { x: 13, y: height / 2, transform: "rotate(-90 13 " + height / 2 + ")", "text-anchor": "middle", class: "chart-label" }, ylabel);
   host.appendChild(svg);
 }
 
