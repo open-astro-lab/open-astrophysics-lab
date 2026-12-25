@@ -18,21 +18,6 @@ const lessons = [
     try:"Replace the message with: I am learning Python for astronomy."
   },
   {
-    id:"more-print", title:"Print more than one message", topic:"Python foundations",
-    question:"Can Python display several lines of an astronomy-themed introduction?",
-    desc:"A program can contain more than one instruction. Python reads these instructions from top to bottom.",
-    note:"You are still learning how to communicate with Python before working with scientific data.",
-    source:"https://docs.python.org/3/tutorial/introduction.html",
-    hint:"Write a separate print() statement for each line.",
-    coach:"Each print() call creates an output line. The order of your instructions determines the order of the messages.",
-    task:"Add a third line that says what you are most curious about in space.",
-    data:{},
-    code:'# Display three short messages\nprint("Welcome to the observatory!")\nprint("Today we are learning Python.")\nprint("The universe is full of questions.")',
-    concepts:[["Multiple instructions","A program can run several statements in sequence."],["Top to bottom","Python normally executes statements in the order they appear."]],
-    walkthrough:[["print(\"Welcome...\")","Displays the first message."],["print(\"Today...\")","Displays the second message on a new line."],["print(\"The universe...\")","Displays the final message."]],
-    try:"Add one more print() statement about a planet, star, or galaxy."
-  },
-  {
     id:"comments", title:"Leave notes with comments", topic:"Python foundations",
     question:"How can you leave an explanation inside code without making Python run it?",
     desc:"Programmers leave comments to explain what a line does. In Python, a comment begins with the # symbol.",
