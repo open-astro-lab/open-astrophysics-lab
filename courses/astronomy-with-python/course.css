@@ -33,3 +33,11 @@
 .py-learning-challenge strong{font-size:.8rem;color:var(--gold)}
 .py-learning-challenge p{font-size:.8rem;line-height:1.55;color:var(--muted);margin:.25rem 0 0}
 @media(max-width:650px){.py-learning-columns{grid-template-columns:1fr}}
+
+/* Twenty-level learning path */
+#py-lessons{max-height:720px;overflow-y:auto;padding-right:.2rem;scrollbar-width:thin}
+.py-lesson-btn{min-height:42px}
+.py-lesson-number{min-width:1.5rem}
+.py-level{white-space:normal;text-align:center;max-width:170px}
+@media(max-width:800px){#py-lessons{max-height:360px;overflow-y:auto;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){#py-lessons{grid-template-columns:1fr 1fr}.py-lesson-btn{padding:.6rem .35rem;gap:.35rem}.py-lesson-name{font-size:.75rem}}
